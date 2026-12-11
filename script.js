@@ -1,21 +1,3 @@
-const dialog = document.querySelector('#booking');
-const procedure = document.querySelector('#procedure');
-const descriptions = {
-  'Холодная плазма': 'Уход, направленный на омоложение и восстановление кожи. Возможность проведения и курс обсудим на консультации.',
-  'Массажи лица и тела': 'Бережные массажные техники для ощущения гармонии и ухоженной кожи. Подберём подходящий вам уход.',
-  'Пилинги': 'Обновление кожи и уход для её сияния. Вид и интенсивность процедуры подбираются индивидуально.',
-  'Чистки лица': 'Профессиональное очищение и свежесть кожи. Подберём метод с учётом её состояния.',
-  'Подбор индивидуального ухода': 'Подберём уход с учётом особенностей вашей кожи и ваших пожеланий.'
-};
-function updateProcedure() { document.querySelector('#procedure-description').textContent = descriptions[procedure.value]; }
-document.querySelectorAll('[data-book]').forEach(button => button.addEventListener('click', () => {
-  procedure.value = button.dataset.service || 'Подбор индивидуального ухода';
-  updateProcedure();
-  dialog.showModal();
-}));
-procedure.addEventListener('change', updateProcedure);
-document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
 const menu = document.querySelector('.menu-toggle');
 const nav = document.querySelector('#navigation');
 function closeMenu() { nav.classList.remove('is-open'); menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label', 'Открыть меню'); }
@@ -23,6 +5,34 @@ menu.addEventListener('click', () => { const opened = nav.classList.toggle('is-o
 nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
 document.addEventListener('click', event => { if (!event.target.closest('.header')) closeMenu(); });
-const sticky = document.querySelector('.mobile-book');
-new IntersectionObserver(entries => { sticky.classList.toggle('visible', !entries[0].isIntersecting); }, { threshold: 0 }).observe(document.querySelector('.hero'));
-document.querySelector('#year').textContent = new Date().getFullYear();
+const track = document.querySelector('.service-track');
+const slides = [...track.querySelectorAll('.service-slide')];
+const dots = [...document.querySelectorAll('[data-slide]')];
+const previous = document.querySelector('.carousel-prev');
+const next = document.querySelector('.carousel-next');
+const status = document.querySelector('.carousel-status');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let activeSlide = 0;
+function showSlide(index) {
+  const target = Math.max(0, Math.min(slides.length - 1, index));
+  track.scrollTo({ left: slides[target].offsetLeft - slides[0].offsetLeft, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+}
+function updateSlide() {
+  const index = slides.reduce((nearest, slide, i) => Math.abs(slide.offsetLeft - slides[0].offsetLeft - track.scrollLeft) < Math.abs(slides[nearest].offsetLeft - slides[0].offsetLeft - track.scrollLeft) ? i : nearest, 0);
+  activeSlide = index;
+  dots.forEach((dot, i) => { if (i === index) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current'); });
+  previous.disabled = index === 0;
+  next.disabled = index === slides.length - 1;
+  status.textContent = `${slides[index].querySelector('h3').textContent} — ${index + 1} из ${slides.length}`;
+}
+previous.addEventListener('click', () => showSlide(activeSlide - 1));
+next.addEventListener('click', () => showSlide(activeSlide + 1));
+dots.forEach((dot, i) => dot.addEventListener('click', () => showSlide(i)));
+track.addEventListener('scroll', updateSlide, { passive: true });
+track.addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    event.preventDefault();
+    showSlide(activeSlide + (event.key === 'ArrowRight' ? 1 : -1));
+  }
+});
+new ResizeObserver(() => { track.scrollTo({ left: slides[activeSlide].offsetLeft - slides[0].offsetLeft, behavior: 'instant' }); }).observe(track);
