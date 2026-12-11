@@ -1,5 +1,3 @@
-// Add the real booking URL or phone before accepting appointment requests.
-const CONTACT = { bookingUrl: '', phone: '' };
 const dialog = document.querySelector('#booking');
 const procedure = document.querySelector('#procedure');
 const descriptions = {
@@ -18,18 +16,6 @@ document.querySelectorAll('[data-book]').forEach(button => button.addEventListen
 procedure.addEventListener('change', updateProcedure);
 document.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
-const contact = document.querySelector('#booking-contact');
-if (CONTACT.bookingUrl || CONTACT.phone) {
-  const link = document.createElement('a');
-  link.className = 'button button-filled';
-  link.href = CONTACT.bookingUrl || `tel:${CONTACT.phone.replace(/[^+\d]/g, '')}`;
-  link.textContent = CONTACT.bookingUrl ? 'Перейти к записи' : `Позвонить ${CONTACT.phone}`;
-  contact.append(link);
-} else {
-  const note = document.createElement('p');
-  note.textContent = 'Контакты для записи скоро появятся. Онлайн-запись пока недоступна.';
-  contact.append(note);
-}
 const menu = document.querySelector('.menu-toggle');
 const nav = document.querySelector('#navigation');
 function closeMenu() { nav.classList.remove('is-open'); menu.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-label', 'Открыть меню'); }
